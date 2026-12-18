@@ -682,6 +682,7 @@ $ligase_class_files = [
 	LIGASE_DIR . 'includes/class-cache-bypass.php',
 	LIGASE_DIR . 'includes/class-score.php',
 	LIGASE_DIR . 'includes/class-generator.php',
+	LIGASE_DIR . 'includes/class-emission.php',
 	LIGASE_DIR . 'includes/class-output.php',
 	LIGASE_DIR . 'includes/class-auditor.php',
 	LIGASE_DIR . 'includes/types/class-blogposting.php',

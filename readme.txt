@@ -4,7 +4,7 @@ Tags: schema, json-ld, seo, structured data, rich results, ai search, schema.org
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 8.0
-Stable tag: 2.4.30
+Stable tag: 2.4.31
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -128,6 +128,11 @@ Ligase does not collect, store, or transmit any personal data about your site vi
 When you enable external NER providers, post content is transmitted to the chosen provider. Read the relevant provider's privacy policy above before enabling.
 
 == Changelog ==
+
+= 2.4.31 =
+**Ligase mówi wprost, kiedy i dlaczego nie wypisuje danych strukturalnych.**
+
+W trybie domyślnym Ligase milknie, gdy wykryje aktywną wtyczkę ze schemą (Yoast, Rank Math i inne), ale sprawdza tylko, czy jest włączona - nie czy faktycznie wypisuje JSON-LD. Przy wyłączonej schemie w tamtej wtyczce strona zostawała bez danych strukturalnych, a panel milczał. Teraz administrator widzi komunikat na pulpicie, liście wtyczek i ekranach Ligase: która wtyczka, czego Ligase nie sprawdza, jak to zweryfikować i gdzie włączyć tryb samodzielny. Zachowanie emisji bez zmian. Testy: `tests/unit/EmissionTest.php`.
 
 = 2.4.30 =
 **Tryb samodzielny sprzątał tylko JSON-LD — mikrodane motywu konkurowały z grafem Ligase.**

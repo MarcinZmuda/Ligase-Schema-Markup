@@ -114,6 +114,8 @@ class Ligase_Admin {
 	public function init() {
 		add_action( 'admin_menu', array( $this, 'register_menus' ) );
 		add_action( 'admin_notices', array( $this, 'notice_foreign_microdata' ) );
+		add_action( 'admin_notices', array( $this, 'notice_emission_status' ) );
+		add_action( 'admin_post_ligase_dismiss_emission', array( $this, 'dismiss_emission_notice' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		add_action( 'admin_init', array( 'Ligase_Settings', 'register' ) );
 		add_action( 'add_meta_boxes', array( $this, 'register_meta_box' ) );
@@ -161,6 +163,77 @@ class Ligase_Admin {
 			esc_html__( 'motyw tej witryny wypisuje własne dane strukturalne w mikrodanych (itemscope/itemprop). Konkurują one z grafem Ligase i zwykle są niekompletne — Google raportuje wtedy nieprawidłowy element mimo poprawnego JSON-LD. Włącz opcję „Usuwaj mikrodane motywu" w zakładce Zachowanie.', 'ligase' ),
 			esc_html( (string) $flag['url'] )
 		);
+	}
+
+	/**
+	 * Say plainly when Ligase prints no JSON-LD because another schema plugin
+	 * is active. Before 2.4.31 this was only a log line and a box on the Ligase
+	 * dashboard, so sites ran for months with no structured data at all (the other
+	 * plugin had its schema switched off). Shown on the WP dashboard, the plugins
+	 * list and Ligase screens; a dismissal holds until the detected plugin set
+	 * changes. The dashboard view prints its own copy without the dismiss link,
+	 * so this notice skips the Ligase dashboard screen.
+	 *
+	 * @return void
+	 */
+	public function notice_emission_status() {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen ) {
+			return;
+		}
+		$id = (string) $screen->id;
+		if ( 'toplevel_page_ligase' === $id ) {
+			return;
+		}
+		if ( 'dashboard' !== $id && 'plugins' !== $id && strpos( $id, 'ligase' ) === false ) {
+			return;
+		}
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		$status = Ligase_Emission::status();
+		if ( $status['emit'] ) {
+			return;
+		}
+
+		$dismissed = get_user_meta( get_current_user_id(), Ligase_Emission::DISMISS_META, true );
+		if ( $dismissed === Ligase_Emission::signature( $status ) ) {
+			return;
+		}
+
+		$dismiss_url = wp_nonce_url(
+			admin_url( 'admin-post.php?action=ligase_dismiss_emission' ),
+			'ligase_dismiss_emission'
+		);
+
+		echo Ligase_Emission::notice_html( // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside notice_html().
+			$status,
+			admin_url( 'admin.php?page=ligase-ustawienia&tab=behavior' ),
+			$dismiss_url
+		);
+	}
+
+	/**
+	 * "Sprawdziłem, nie pokazuj ponownie" - remembers the current plugin set per user.
+	 *
+	 * @return void
+	 */
+	public function dismiss_emission_notice() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Nie masz uprawnien do wyswietlenia tej strony.', 'ligase' ) );
+		}
+		check_admin_referer( 'ligase_dismiss_emission' );
+
+		update_user_meta(
+			get_current_user_id(),
+			Ligase_Emission::DISMISS_META,
+			Ligase_Emission::signature( Ligase_Emission::status() )
+		);
+
+		$back = wp_get_referer();
+		wp_safe_redirect( $back ? $back : admin_url() );
+		exit;
 	}
 
 	// -------------------------------------------------------------------------
