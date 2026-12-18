@@ -7,6 +7,17 @@ Wersjonowanie zgodne z [Semantic Versioning](https://semver.org/lang/pl/).
 
 Pełne, szczegółowe release notes — w pliku [`readme.txt`](readme.txt) (WordPress format).
 
+## [2.4.31] - 2026-12-18
+
+### Naprawione (krytyczne)
+- **Ligase milczał bez słowa, gdy obok była aktywna wtyczka SEO z wyłączoną schemą.** W trybie domyślnym Ligase nie wypisuje grafu, jeśli wykryje aktywną wtyczkę ze schemą (Yoast, Rank Math, AIOSEO, SEOPress, The SEO Framework, Slim SEO, The Events Calendar, WooCommerce). Sprawdza jednak tylko, czy wtyczka jest **włączona**, a nie czy faktycznie wypisuje JSON-LD. Gdy tamta wtyczka ma schemę wyłączoną (ustawieniem albo filtrem), strona zostaje bez żadnych danych strukturalnych. Jedynym śladem był wpis w logu i ramka w dashboardzie Ligase. Dwie witryny działały tak miesiącami.
+- Nowy **komunikat w panelu** (pulpit WordPressa, lista wtyczek, ekrany Ligase, dla administratorów): nazywa wykrytą wtyczkę, mówi wprost, czego Ligase nie sprawdza, i jak to zweryfikować (szukać `application/ld+json` w źródle strony) oraz gdzie włączyć tryb samodzielny. Przycisk „Sprawdziłem, nie pokazuj ponownie” ukrywa komunikat dla danego użytkownika do czasu zmiany zestawu wykrytych wtyczek. Dashboard Ligase pokazuje komunikat zawsze, gdy Ligase milczy.
+- Zachowanie emisji **bez zmian** - Ligase nadal nie przejmuje schemy samowolnie. Decyzja (force_output > tryb samodzielny > aktywna wtyczka ze schemą > emisja) jest teraz w jednym miejscu (`Ligase_Emission`) i tę samą widzą front, komunikat i dashboard.
+- Dashboard Ligase pokazywał ostrzeżenie o konflikcie także przy włączonym `force_output`, czyli wtedy, gdy Ligase emituje - poprawione.
+
+### Dodane
+- Testy jednostkowe decyzji o emisji i komunikatu (`tests/unit/EmissionTest.php`, 12 przypadków).
+
 ## [2.4.30] - 2026-09-15
 
 ### Naprawione (krytyczne)

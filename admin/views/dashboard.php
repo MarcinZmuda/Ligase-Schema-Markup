@@ -20,7 +20,6 @@ $recommendations  = $site_score['recommendations'];
 
 // Conflict detection
 $opts            = get_option( 'ligase_options', [] );
-$standalone      = ! empty( $opts['standalone_mode'] );
 $suppressor      = new Ligase_Suppressor();
 $active_seo      = $suppressor->get_active_seo_plugins();
 
@@ -46,16 +45,14 @@ if ( $score_value >= 70 ) {
 
 <h1><?php esc_html_e( 'Ligase — Dashboard', 'ligase' ); ?></h1>
 
-<?php if ( ! empty( $active_seo ) && ! $standalone ) : ?>
-	<div class="ligase-notice ligase-notice-warning" style="margin-bottom: 16px;">
-		<strong><?php esc_html_e( 'Wykryto aktywne wtyczki SEO:', 'ligase' ); ?></strong>
-		<?php echo esc_html( implode( ', ', array_column( $active_seo, 'name' ) ) ); ?>.
-		<?php esc_html_e( 'Ligase nie generuje schema aby uniknac duplikatow. Wlacz tryb standalone w', 'ligase' ); ?>
-		<a href="<?php echo esc_url( admin_url( 'admin.php?page=ligase-ustawienia' ) ); ?>">
-			<?php esc_html_e( 'ustawieniach', 'ligase' ); ?>
-		</a><?php esc_html_e( ', aby zastapic ich schema.', 'ligase' ); ?>
-	</div>
-<?php endif; ?>
+<?php
+// Same decision and wording as the front end and the admin notice (2.4.31).
+// Shown here always while Ligase is silent - no dismiss link on its own dashboard.
+echo Ligase_Emission::notice_html( // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside notice_html().
+	Ligase_Emission::decide( (array) $opts, $active_seo ),
+	admin_url( 'admin.php?page=ligase-ustawienia&tab=behavior' )
+);
+?>
 
 <div class="ligase-dashboard-grid">
 

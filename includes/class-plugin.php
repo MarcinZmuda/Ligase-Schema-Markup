@@ -59,6 +59,7 @@ class Ligase_Plugin {
             'includes/types/class-podcastseries.php',
             'includes/types/class-itemlist.php',
             'includes/class-generator.php',
+            'includes/class-emission.php',
             'includes/class-output.php',
             'includes/class-auditor.php',
             'includes/entities/class-pipeline.php',

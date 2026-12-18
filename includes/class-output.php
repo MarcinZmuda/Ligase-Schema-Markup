@@ -97,31 +97,18 @@ class Ligase_Output {
     }
 
     private static function should_render(): bool {
-        $opts = get_option( 'ligase_options', [] );
+        // Decision lives in Ligase_Emission so the admin notice and the dashboard
+        // report exactly what the front end does (force_output > standalone >
+        // another schema plugin active > render).
+        $status = Ligase_Emission::status();
 
-        // Force output — always render regardless of conflicts
-        if ( ! empty( $opts['force_output'] ) ) {
-            return true;
+        if ( ! $status['emit'] ) {
+            Ligase_Logger::info( 'Schema output skipped — active SEO plugins detected', [
+                'plugins' => $status['plugins'],
+            ] );
         }
 
-        // Standalone mode — suppress other plugins, always render
-        if ( ! empty( $opts['standalone_mode'] ) ) {
-            return true;
-        }
-
-        // Default mode — don't render if another SEO plugin outputs schema
-        if ( class_exists( 'Ligase_Suppressor' ) ) {
-            $suppressor = new Ligase_Suppressor();
-            $active = $suppressor->get_active_seo_plugins();
-            if ( ! empty( $active ) ) {
-                Ligase_Logger::info( 'Schema output skipped — active SEO plugins detected', [
-                    'plugins' => array_column( $active, 'name' ),
-                ] );
-                return false;
-            }
-        }
-
-        return true;
+        return $status['emit'];
     }
 
     /**
